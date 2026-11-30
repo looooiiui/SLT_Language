@@ -22,10 +22,10 @@ enum class TokenType {
     Plus, Minus, Star, Slash, Inc, Dec, Assign,
     Lt, Gt, Percent, Bang, Amp, Pipe, Caret,
     Tilde, Comma, Dot, Colon, Question, Equal, NEqual,
-    LE, GE, Amp_Amp, Pipe_Pipe, Plue_Eq, Minus_Eq, Star_Eq,
+    LE, GE, Amp_Amp, Pipe_Pipe, Plus_Eq, Minus_Eq, Star_Eq,
     Slash_Eq, Percent_Eq, Amp_Eq, Pipe_Eq, Caret_Eq, LShift, RShift,
     /** 其他系统符号 */
-    Eof,
+    Eof, Unknown
 };
 
 /** 标记类Token,不吃,比如空格 */

@@ -1,6 +1,6 @@
 /** 这里是给lexer特化的工具类 */
 #include <utils/lexerUtil/LexerUtil.h>
-#include <lexer/lexer.h>
+#include <token/Token.h>
 #include <sltStream/SltStream.h>
 
 std::string LexerUtil::TokenVectorString(std::vector<token>& vec){

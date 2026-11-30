@@ -217,7 +217,7 @@ void SltDebugSystem::DebugSystemConsoleWrite(
         std::cout << debugOutput << std::endl;
     }
 
-    /** 检查是否关闭程序 */
+    /** 检查是否关闭程序(一般不建议直接关闭程序) */
     if (logKind == DebugSystemKind::DEBUG_SYSTEM_ERROR && errorDown){
         /** 关闭程序 */
         std::exit(EXIT_FAILURE);

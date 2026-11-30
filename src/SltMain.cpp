@@ -5,6 +5,7 @@
 #include <debugSystem/debugSystem.h>
 #include <objectPtr/ObjectPtr.h>
 #include <lexer/lexer.h>
+#include <parser/Parser.h>
 #include <utils/lexerUtil/LexerUtil.h>
 #include <SltStream/SltStream.h>
 #include <lib/sltMap/SltMap.h>
@@ -18,19 +19,22 @@ int main() {
         SltStream::MakeFormatString(
             "num UseNumA = 10;",
             "num UseNumB = 20;",
-            "if (UseNumA < UseNumB){",
-            "   num UseNumC = UseNumA + UseNumB;",
-            "}" 
+            "num UseNumC = UseNumA + UseNumB;" 
         )
     );
     std::vector<token> tokens = lexer->GetLexerTokenVector();
     /** 测试tokens的输出 */
     pDebugSystem->DebugSystemConsoleWrite(
         "主程序",
-        LexerUtil::TokenVectorString(tokens),
+        SltStream::MakeFormatString(
+            "\n",
+            LexerUtil::TokenVectorString(tokens)
+        ),
+        
         DebugSystemKind::DEBUG_SYSTEM_DEBUG
     );
-    
+    /** 将输入传送给SltParser用于解析语法 */
+    SltParser* parser = new SltParser(tokens, pDebugSystem);
     /** 测试映射 */
     // SltMap<int, int>* sltMap = new SltMap<int, int>{
     //     {10, 5},
@@ -44,7 +48,9 @@ int main() {
     // std::cout << result.value_or(0);
     /** 系统暂停 */
     pDebugSystem->DebugSystemConsolePauseRun();
+    /** 销毁切词器与语法解析器 */
     delete lexer;
+    delete parser;
 
     /** 测试区 */
     pDebugSystem->DebugSystemDestroy();

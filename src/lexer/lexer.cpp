@@ -173,9 +173,9 @@ token SltLexer::ReadNumber(){
                 "数字类型Token读取",
                 "当前数字无法读取: 遭遇未知字符",
                 DebugSystemKind::DEBUG_SYSTEM_ERROR,
-                true
+                false
             );
-            /** 当然这里的break没啥用，因为程序已经退出了 */
+            /** break退出当前循环，因为可能遇到结尾了 */
             break;
         }
         /** 获取当前的数字字符串(.号当然也要获取的) */
@@ -237,9 +237,9 @@ token SltLexer::ReadString(){
                 "字符串Token读取",
                 "当前字符未闭合: 检测到非字符输入",
                 DebugSystemKind::DEBUG_SYSTEM_ERROR,
-                true
+                false
             );
-            /** 当然这里的break没啥用，因为程序已经退出了 */
+            /** 不建议直接关闭程序，因为解析要提供完整的报错 */
             break;
         }
         /** 获取当前字符的值 */
@@ -285,15 +285,20 @@ token SltLexer::ReadIdent(){
     while(true){
         /** 获取当前字符输出 */
         std::optional<unsigned char> originalChar = Peek();
-        /** 如果当前字符串遇到不是字符的玩意(我觉得一般来说字符不会莫名其妙的中断)就报错 */
-        if (!originalChar){
+        /** 
+         * 如果当前字符串遇到不是字符的玩意(我觉得一般来说字符不会莫名其妙的中断)就报错
+         * 当然这里可能是字符串 */
+        if (!originalChar.has_value()){
             m_pDebugSystem->DebugSystemConsoleWrite(
                 "标识符Token读取",
-                "标识符非法: 检测到非字符输入",
+                SltStream::MakeFormatString(
+                    "标识符非法: 检测到非字符输入, 位置: ",
+                    "(", startLine, ",", startRow, ")"
+                ),    
                 DebugSystemKind::DEBUG_SYSTEM_ERROR,
-                true
+                false
             );
-            /** 当然这里的break没啥用，因为程序已经退出了 */
+            /** 标识符吃到文件尾部了，不吃了就 */
             break;
         }
         /** 获取当前字符 */
@@ -349,10 +354,15 @@ token SltLexer::ReadOperator(){
     if (!originalChar){
         m_pDebugSystem->DebugSystemConsoleWrite(
             "运算符Token读取",
-            "运算符非法: 检测到非字符输入",
+            SltStream::MakeFormatString(
+                "运算符非法: 检测到非字符输入，位置: ",
+                "(", startLine, ",", startRow, ")"
+            ),
             DebugSystemKind::DEBUG_SYSTEM_ERROR,
-            true
+            false
         );
+        /** 一般是EOF，是的话就直接返回 */
+        return token(TokenType::Unknown, "Unknown", 0, 0); 
     }
     /** 先吃掉当前的运算 */
     Consume(false);
@@ -399,7 +409,14 @@ token SltLexer::ReadOperator(){
             "运算符Token读取",
             SltStream::MakeFormatString("运算符: ", buf, " 不存在"),
             DebugSystemKind::DEBUG_SYSTEM_ERROR,
-            true
+            false
+        );
+        /** 当前运算符不存在，返回unknown */
+        return token(
+            TokenType::Unknown, 
+            "unknown", 
+            startLine,
+            startRow
         );
     }
     TokenType returnType = maybeType.value();
@@ -505,5 +522,13 @@ SltLexer::SltLexer(SltDebugSystem* o_sDebugSystem) {
 SltLexer::~SltLexer(){
     /** 解构lexer内置变量 */
     /** 目前没有 */
-    m_pDebugSystem->DebugSystemConsoleWrite("Lexer", "删除Lexer", DebugSystemKind::DEBUG_SYSTEM_DEBUG);
+    /** 先查看调试系统是否正常存在 */
+    if (m_pDebugSystem != nullptr){
+        /** 存在则正常调试 */
+        m_pDebugSystem->DebugSystemConsoleWrite(
+            "Lexer", 
+            "切词器销毁", 
+            DebugSystemKind::DEBUG_SYSTEM_DEBUG
+        );
+    }
 }
