@@ -4,8 +4,8 @@
 #define SLT_PARSER_VERSION
 
 /** 系统库导入 */
-#include<string>
-#include<stddef.h>
+#include <string>
+#include <stddef.h>
 /** Slt语言库导入 */
 #include <token/Token.h>
 #include <debugSystem/DebugSystem.h>
@@ -30,6 +30,10 @@ private:
     std::vector<token> m_vtokens;
     /** 调试系统 */
     SltDebugSystem* m_pDebugSystem = nullptr;
+    /** 语法解析器持有的AST树
+     * 这里还不需要构造，等调用方法后构造
+     * 内存管理全部交给Ast树 */
+    Ast* m_pAst = nullptr;
     /** 语法解析器检测当前的token */
     token Peer() const;
     /** 语法解析器消费器，消费当前的,不需要标记位置，这里不换行 */
@@ -38,7 +42,11 @@ private:
     void Match(TokenType except);
     /** 欲检查匹配器 */
     bool Check(TokenType checkType);
-
+    /** 构造AST解析树
+     * 需要parser已经带有tokens, 以及调试系统
+     * 解析器会在构造AST树的过程中进行语法分析
+     */
+    void ConstructAst();
 public:
     /** 默认构造和析构 */
     SltParser() = default;

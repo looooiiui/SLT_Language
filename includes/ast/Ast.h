@@ -6,6 +6,7 @@
 #include <vector>
 /** Slt自定义语言库导入 */
 #include <token/Token.h>
+#include <debugSystem/DebugSystem.h>
 
 /** AST的表达式访问器 */
 struct ExpressVisitor;
@@ -82,6 +83,25 @@ struct BlockStmt: public Statement{
     std::vector<Statement*> blockStmts;
     /** 块语句提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override;
+};
+
+/** AST类不提供构造AST，只负责序列化，返回，统一保存
+ * 具体的构造交给语法解析器来做，AST类只负责保存和返回
+ */
+class Ast{
+private:
+    /** AST树的根节点 */
+    Statement* rootStmt;
+    /** Slt语言的调试系统 */
+    SltDebugSystem* m_pDebugSystem = nullptr;
+public:
+    /** 默认构造和析构 */
+    Ast() = default;
+    ~Ast();
+    /** 带根节点的构造 */
+    explicit Ast(Statement* root, SltDebugSystem* debugSystem = nullptr);
+    /** 获取AST树的根节点 */
+    Statement* GetRootStmt() const;
 };
 
 #endif

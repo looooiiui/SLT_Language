@@ -58,34 +58,18 @@ void SltParser::Consume(){
     m_pParserPos.m_sOffset += 1;
 }
 
-/** parser匹配器，用于检查下一个token类型 */
+/** parser匹配器，用于检查下一个token类型
+ * 检查后如果匹配则消费掉，进入解析器对应的语句解析
+ */
 void SltParser::Match(TokenType except){
-    /** 获取当前token(不吃，检查token) */
-    token currentToken = Peer();
-    /** 获取当前token类型 */
-    TokenType type = currentToken.m_ttype;
-    /** 检查类型,不再检查是否超越数组 */
-    if (type != except){
-        /** 检查调试系统状态 */
-        if (m_pDebugSystem != nullptr){
-            /** 输出语法错误 */
-            m_pDebugSystem->DebugSystemConsoleWrite(
-                "parser/match",
-                SltStream::MakeFormatString(
-                    "语法错误: 预期匹配类型:",
-                    TokenUtil::MakeTokenString(except),
-                    " 与 ", 
-                    "实际类型:",
-                    TokenUtil::MakeTokenString(type),
-                    "不符"
-                ),
-                DebugSystemKind::DEBUG_SYSTEM_ERROR,
-                false
-            );
-        }
-        /** 其他系统不退出, 直接return */
+    /** 获取当前token是否匹配预期token */
+    bool isMatch = Check(except);
+    /** 如果不符合预期则直接返回 */
+    if (!isMatch){
         return;
     }
+    /** 符合预期则消费当前token */
+    Consume();
 }
 
 /** parser匹配器，用于检查下一个token类型，不报错 */
@@ -102,6 +86,20 @@ bool SltParser::Check(TokenType expect){
     return false;
 }
 
+void SltParser::ConstructAst(){
+    /** 检查调试系统是否存在 */
+    if (m_pDebugSystem != nullptr){
+        /** 输出日志 */
+        m_pDebugSystem->DebugSystemConsoleWrite(
+            "SltParser/ConstructAst",
+            "正在构造AST树",
+            DebugSystemKind::DEBUG_SYSTEM_DEBUG
+        );
+    }
+    /** 构造AST树 */
+    m_pAst = new Ast(nullptr, m_pDebugSystem);
+}
+
 /** 带初始tokens的构造 */
 SltParser::SltParser(std::vector<token> tokens){
     /** 将tokens置入内置数组 */
@@ -113,6 +111,8 @@ SltParser::SltParser(std::vector<token> tokens, SltDebugSystem* debugSystem){
     m_vtokens = tokens;
     /** 将调试系统注入到语法解析器 */
     m_pDebugSystem = debugSystem;
+    /** 构建AST树 */
+    ConstructAst();
 }
 
 /** SltParser析构函数 */

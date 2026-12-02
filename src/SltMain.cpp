@@ -9,6 +9,7 @@
 #include <utils/lexerUtil/LexerUtil.h>
 #include <SltStream/SltStream.h>
 #include <lib/sltMap/SltMap.h>
+#include <sltArena/SltArena.h>
 
 int main() {
     SltDebugSystem* pDebugSystem = SltDebugSystem::GetInstance();
@@ -48,6 +49,29 @@ int main() {
     // std::cout << result.value_or(0);
     /** 系统暂停 */
     pDebugSystem->DebugSystemConsolePauseRun();
+
+    // /** 测试一下内存分配工具 */
+    // SltArena* arena = new SltArena();
+    // void* ptr1 = arena->AllocateAlign(100, alignof(int)); 
+    // void* ptr2 = arena->AllocateAlign(100, alignof(long long int)); 
+    // void* ptr3 = arena->AllocateAlign(100, alignof(char*)); 
+    // void* ptr4 = arena->AllocateAlign(1000, alignof(double));
+    // /** 调试内存分配工具超区块大小 */
+    // for (int i = 0; i < 10; ++i) {
+    //     void* ptr = arena->AllocateAlign(444444, alignof(int));
+    //     pDebugSystem->DebugSystemConsoleWrite(
+    //         "SltArena测试",
+    //         SltStream::MakeFormatString(
+    //             "正在分配第 ", i, " 个内存区域: ",
+    //             "Allocated memory at: ", ptr
+    //         ),
+    //         DebugSystemKind::DEBUG_SYSTEM_DEBUG
+    //     );
+    // }
+    // arena->Reset();
+    // void* ptr5 = arena->AllocateAlign(100, alignof(int)); 
+    // void* ptr6 = arena->AllocateAlign(100, alignof(long long int));
+
     /** 销毁切词器与语法解析器 */
     delete lexer;
     delete parser;
