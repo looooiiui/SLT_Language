@@ -20,6 +20,7 @@ int main() {
         SltStream::MakeFormatString(
             "num UseNumA = 10;",
             "num UseNumB = 20;",
+            "for(int i = 0; i <= 10; i++){ express.look(); continue; }",
             "num UseNumC = UseNumA + UseNumB;" 
         )
     );

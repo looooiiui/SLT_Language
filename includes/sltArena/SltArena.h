@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <assert.h>
 #include <stdio.h>
+#include <utility>
 /** Slt相关语言库的导入 */
 
 /** SltArena的链表结构 */
@@ -50,10 +51,23 @@ public:
      * 并将其加入到链表中
     */
     void* AllocateAlign(size_t size, size_t alignment);
-
     /** 重置内存池 */
     void Reset();
+    /** 构造各种节点, 模板方法构造内存，放入持有的内存池 */
+    /** 按照类型，传入参数构造 */
+    template <typename T, typename... Args>
+    T* Alloc(Args&&...);
 };
 
+/** 内敛函数写法，构造内存节点 */
+/** 构造各种节点, 模板方法构造内存，放入持有的内存池 */
+template <typename T, typename... Args>
+/** 按照类型，传入参数构造 */
+inline T* SltArena::Alloc(Args&&... args){
+    /** 先获取并分配T的内存大小(对齐分配) */
+    void* newMemory = AllocateAlign(sizeof(T), alignof(T));
+    /** 原地构造对应类型的节点 */
+    return new (newMemory) T(std::forward<Args>(args)...);
+}
 
 #endif

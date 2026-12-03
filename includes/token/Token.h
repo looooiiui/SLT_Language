@@ -17,7 +17,7 @@ enum class TokenType {
     Ident,
     /** 符号表逻辑 */
     If, Else, LParen, RParen, LBracket, RBracket, LCurlyBracket, 
-    RCurlyBracket, Semicolon, Return,
+    RCurlyBracket, Semicolon, Return, For, While, Continue, Break,
     /* 符号表运算 */
     Plus, Minus, Star, Slash, Inc, Dec, Assign,
     Lt, Gt, Percent, Bang, Amp, Pipe, Caret,

@@ -64,9 +64,19 @@ void SltParser::Consume(){
 void SltParser::Match(TokenType except){
     /** 获取当前token是否匹配预期token */
     bool isMatch = Check(except);
-    /** 如果不符合预期则直接返回 */
+    /** 如果不符合预期则报错位置 */
     if (!isMatch){
-        return;
+        /** 检查调试系统是否可用 */
+        assert(m_pDebugSystem && "调试系统不可用，当前为空");
+        /** 可用则报错 */
+        m_pDebugSystem->DebugSystemConsoleWrite(
+            "SltParser/Match",
+            SltStream::MakeFormatString(
+                "语法错误，位置: ",
+                "(", Peer().m_iline, ",", Peer().m_iRow,")"
+            ),
+            DebugSystemKind::DEBUG_SYSTEM_ERROR
+        );
     }
     /** 符合预期则消费当前token */
     Consume();
@@ -86,7 +96,11 @@ bool SltParser::Check(TokenType expect){
     return false;
 }
 
-void SltParser::ConstructAst(){
+/** 构造AST解析树
+ * 需要parser已经带有tokens, 以及调试系统
+ * 解析器会在构造AST树的过程中进行语法分析
+ */
+void SltParser::ConstructAstMemory(){
     /** 检查调试系统是否存在 */
     if (m_pDebugSystem != nullptr){
         /** 输出日志 */
@@ -100,6 +114,18 @@ void SltParser::ConstructAst(){
     m_pAst = new Ast(nullptr, m_pDebugSystem);
 }
 
+/** 构建Ast树(注意这里不是Ast类，是根节点构架完后给Ast类赋值) 
+ * 这里单纯构建语法树+语法报错，不进行真实计算
+*/
+void SltParser::ConstructAst(){
+    /** 先判断当的Ast块内存是否存在 */
+    assert(m_pAst && "ConstructAst: m_pAst memory failed, nullptr");
+    /** 确认环境正常后，开始解析语法 */
+    /** 先创建根语句块 */
+    ProgramStmt* programStmt = m_pAst->Alloc<ProgramStmt>(); 
+    
+}
+
 /** 带初始tokens的构造 */
 SltParser::SltParser(std::vector<token> tokens){
     /** 将tokens置入内置数组 */
@@ -111,7 +137,9 @@ SltParser::SltParser(std::vector<token> tokens, SltDebugSystem* debugSystem){
     m_vtokens = tokens;
     /** 将调试系统注入到语法解析器 */
     m_pDebugSystem = debugSystem;
-    /** 构建AST树 */
+    /** 构建AST树的内存管理器 */
+    ConstructAstMemory();
+    /** 构建完整的AST树 */
     ConstructAst();
 }
 
@@ -126,4 +154,6 @@ SltParser::~SltParser(){
             DebugSystemKind::DEBUG_SYSTEM_DEBUG
         );
     }
+    /** 删除内置Ast树 */
+    delete m_pAst;
 }

@@ -46,6 +46,8 @@ private:
      * 需要parser已经带有tokens, 以及调试系统
      * 解析器会在构造AST树的过程中进行语法分析
      */
+    void ConstructAstMemory();
+    /** 构建Ast树(注意这里不是Ast类，是根节点构架完后给Ast类赋值) */
     void ConstructAst();
 public:
     /** 默认构造和析构 */
@@ -55,7 +57,6 @@ public:
     explicit SltParser(std::vector<token> tokens);
     /** 带初始tokens与调试系统的构造 */
     explicit SltParser(std::vector<token> tokens, SltDebugSystem* debugSystem);
-
 };
 
 #endif
