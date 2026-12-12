@@ -65,6 +65,125 @@ void BlockStmt::Accept(StmtVisitor& visiter){
     visiter.visitBlockStmt(*this);
 }
 
+/** 各个表达式的初始化 */
+/** 数字表达式的初始化 */
+NumberExpr::NumberExpr(
+    token Number
+): 
+    Number(Number){}
+/** 引用表达式的初始化 */
+VarientExpr::VarientExpr(
+    token varientName
+): 
+    varientName(varientName){}
+/** 一元表达式的初始化 */
+UnaryExpr::UnaryExpr(
+    token oper, 
+    Express* express
+):
+    oper(oper),
+    express(express){}
+
+/** 二元表达式的初始化 */
+BinaryExpr::BinaryExpr(
+    Express* leftExpress, 
+    Express* rightExpress, 
+    token oper
+):
+    leftExpress(leftExpress),
+    rightExpress(rightExpress),
+    oper(oper){}
+
+/** 三元表达式的初始化 */
+TernaryExpr::TernaryExpr(
+    Express* condition, 
+    Express* trueResult, 
+    Express* falseResult
+):
+    condition(condition),
+    trueResult(trueResult),
+    falseResult(falseResult){}
+
+/** 函数调用表达式的初始化 */
+FunctionCallExpr::FunctionCallExpr(
+    token functionName,
+    std::vector<Express*> args
+):
+    functionName(functionName),
+    args(args){}
+
+/** 成员访问表达式的初始化 */
+MemberExpr::MemberExpr(
+    Express* object,
+    token member
+):
+    object(object),
+    member(member){}
+
+/** 各个语句的初始化 */
+/** 表达式语句初始化 */
+ExpressStmt::ExpressStmt(
+    Express* express
+):
+    express(express){}
+
+/** 声明语句的初始化 */
+VarDeclaredStmt::VarDeclaredStmt(
+    token declaredType,
+    token name,
+    Express* init
+):
+    declaredType(declaredType),
+    name(name),
+    init(init){}
+
+/** 分支语句初始化 */
+IfStmt::IfStmt(
+    Express* condition,
+    Statement* body,
+    Statement* elseBody
+):
+    condition(condition),
+    body(body),
+    elseBody(elseBody){}
+
+/** for循环语句初始化 */
+ForStmt::ForStmt(
+    Statement* initStmt,
+    Express* loopCondition,
+    Express* increment,
+    Statement* loopBody
+):
+    initStmt(initStmt),
+    loopCondition(loopCondition),
+    increment(increment),
+    loopBody(loopBody){}
+
+/** while循环语句初始化 */
+WhileStmt::WhileStmt(
+    Express* loopCondition,
+    Statement* loopBody
+):
+    loopCondition(loopCondition),
+    loopBody(loopBody){}
+
+/** 函数调用返回语句初始化 */
+ReturnStmt::ReturnStmt(
+    Express* returnExpress
+):
+    returnExpress(returnExpress){}
+
+/** 根语句节点初始化 */
+ProgramStmt::ProgramStmt(
+    std::vector<Statement*> blockStmts
+):
+    blockStmts(blockStmts){}
+
+/** 大括号语句初始化 */
+BlockStmt::BlockStmt(
+    std::vector<Statement*> blockStmts
+):
+    blockStmts(blockStmts){}
 
 /** 带根节点的AST树构造 */
 Ast::Ast(Statement* root, SltDebugSystem* debugSystem) : 

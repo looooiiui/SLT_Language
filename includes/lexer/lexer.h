@@ -33,8 +33,10 @@ private:
     /** 其他系统 */
     SltDebugSystem* m_pDebugSystem;
 
-    /** lexer peek, 拿取下一个字符*/
-    std::optional<unsigned char> Peek() const;
+    /** lexer peek, 拿取任意位置的字符，默认当前字符
+     * 从当前字符开始偏移
+    */
+    std::optional<unsigned char> Peek(int offset) const;
     /** lexer 字符消费器，用于处理当前位置信息 */
     void Consume(bool nextLineFlag = false);
     /** lexer 空白解析器*/

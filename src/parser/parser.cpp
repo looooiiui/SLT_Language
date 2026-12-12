@@ -126,6 +126,128 @@ void SltParser::ConstructAst(){
     
 }
 
+/** 返回Parser的表达式 */
+Express* SltParser::ParserExpr(){
+    return new NumberExpr();
+};
+/** If语句构造语法 */
+Statement* SltParser::ParserIfStatement(){
+    /** 匹配并吃掉IF的Token */
+    Match(TokenType::If);
+    /** 匹配并吃掉左括号 */
+    Match(TokenType::LParen);
+    /** 获得If的条件表达式 */
+    Express* condition = ParserExpr();
+    /** 匹配并吃掉右括号 */
+    Match(TokenType::RParen);
+    /** 获得If的条件体 */
+    Statement* body = ParserStatement();
+    /** 检查Else分支 */
+    Statement* elseBody = nullptr;
+    /** 检查Else分支是否存在 */
+    if (Check(TokenType::Else)){
+        /** 存在吃掉Else分支 */
+        Match(TokenType::Else);
+        elseBody = ParserStatement();
+    }
+    /** 能够匹配返回则分配If语句内存 */
+    return m_pAst->Alloc<IfStmt>(condition, body, elseBody);
+    
+}
+/** For循环语句构造语法 */
+Statement* SltParser::ParserForStatement(){
+    /** 匹配并吃掉For语句的For */
+    Match(TokenType::For);
+    /** 匹配并吃掉左括号 */
+    Match(TokenType::LParen);
+    /** 初始化循环体初始语句 */
+    Statement* initStmt = nullptr;
+    /** 检查循环体是否存在初始语句 */
+    if (!Check(TokenType::Semicolon)){
+        /** 存在条件则解析语句 */
+        initStmt = ParserStatement();
+    }
+    /** 匹配分号，继续检测循环条件 */
+    Match(TokenType::Semicolon);
+    Express* loopCondition = nullptr;
+    /** 检查是否存在循环条件 */
+    if (!Check(TokenType::Semicolon)){
+        /** 存在循环条件则解析循环条件 */
+        loopCondition = ParserExpr();
+    }
+    /** 匹配分号，继续检查增量表达式 */
+    Match(TokenType::Semicolon);
+    Express* increment = nullptr;
+    /** 检查是否存在增量表达式 */
+    if (!Check(TokenType::Semicolon)){
+        /** 存在则解析增量表达式 */
+        increment = ParserExpr();
+    }
+    /** 匹配分号，后续检查循环体 */
+    Match(TokenType::Semicolon);
+    /** 循环体解析 */
+    Statement* loopBody = ParserStatement();
+    /** 如果到这里没有语法报错则分配内存 */
+    return m_pAst->Alloc<ForStmt>(initStmt, loopCondition, increment, loopBody);
+}
+/** While循环语句构造语法 */
+Statement* SltParser::ParserWhileStatement(){
+    /** 匹配并吃掉While语句的While */
+    Match(TokenType::While);
+    /** 匹配并吃掉左括号 */
+    Match(TokenType::LParen);
+    return new ReturnStmt(new NumberExpr());
+}
+/** Return语句构造语法 */
+Statement* SltParser::ParserReturnStatement(){
+    return new ReturnStmt(new NumberExpr());
+}
+/** 局部语句构造语法 */
+Statement* SltParser::ParserBlockStatement(){
+    return new ReturnStmt(new NumberExpr());
+}
+/** 变量声明构造语法 */
+Statement* SltParser::ParserVarDeclaredStatement(){
+    return new ReturnStmt(new NumberExpr());
+}
+/** 表达式语句构造语法 */
+Statement* SltParser::ParserExprStatement(){
+    return new ReturnStmt(new NumberExpr());
+}
+
+/** 返回当前Token对应的语句(递归下降) */
+Statement* SltParser::ParserStatement(){
+    /** 按照语句顺序执行下降检查 */
+    /** If语句检查 */
+    if (Check(TokenType::If)){
+        return ParserIfStatement();
+    }
+    /** For语句检查 */
+    else if (Check(TokenType::For)){
+        return ParserForStatement();
+    }
+    /** While语句检查 */
+    else if (Check(TokenType::While)){
+        return ParserWhileStatement();
+    }
+    /** Return 语句检查 */
+    else if (Check(TokenType::Return)){
+        return ParserReturnStatement();
+    }
+    /** 变量声明语句检查(后面需要换成符号表检查，这里就先检查内置类型) */
+    else if (Check(TokenType::KindNumber) || Check(TokenType::KindString)){
+        return ParserVarDeclaredStatement();
+    }
+    /** 局部语句块语句检查 */
+    else if (Check(TokenType::LCurlyBracket)){
+        return ParserBlockStatement();
+    }
+    /** 其余语句全部归于表达式类型 */
+    else {
+        return ParserExprStatement();
+    }
+}
+
 /** 带初始tokens的构造 */
 SltParser::SltParser(std::vector<token> tokens){
     /** 将tokens置入内置数组 */
@@ -137,6 +259,8 @@ SltParser::SltParser(std::vector<token> tokens, SltDebugSystem* debugSystem){
     m_vtokens = tokens;
     /** 将调试系统注入到语法解析器 */
     m_pDebugSystem = debugSystem;
+    /** 重置Token读取指针位置 */
+    m_pParserPos.m_sOffset = 0;
     /** 构建AST树的内存管理器 */
     ConstructAstMemory();
     /** 构建完整的AST树 */

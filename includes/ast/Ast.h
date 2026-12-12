@@ -30,11 +30,14 @@ struct Statement{
 
 /** 以下为所有表达式类型的子类，具体的表达式类型
  * 也是AST节点树的节点类型
- */
 /** 数字运算(double?int?float?) */
 struct NumberExpr: public Express{
     /** 存当前的数字 */
     token Number;
+    /** 默认初始化 */
+    NumberExpr() = default;
+    /** 数字表达式初始化 */
+    NumberExpr(token Number);
     /** 数字表达式提供给访问器的东西 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -42,6 +45,10 @@ struct NumberExpr: public Express{
 struct VarientExpr: public Express{
     /** 变量的名字，用于查询变量表 */
     token varientName;
+    /** 默认初始化 */
+    VarientExpr() = default;
+    /** 引用表达式初始化 */
+    VarientExpr(token varientName);
     /** 标识符类型提供给访问器的东西 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -51,6 +58,11 @@ struct UnaryExpr: public Express{
     token oper;
     /** 一元表达式后面要处理的表达式 */
     Express* express;
+    /** 一元表达式初始化 */
+    UnaryExpr(
+        token oper, 
+        Express* express
+    );
     /** 操作类型提供给访问器的玩意 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -61,6 +73,12 @@ struct BinaryExpr: public Express{
     Express* rightExpress;
     /** 操作 */
     token oper;
+    /** 二元表达式初始化 */
+    BinaryExpr(
+        Express* leftExpress, 
+        Express* rightExpress, 
+        token oper
+    );
     /** 操作类型提供给访问器的玩意 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -72,6 +90,12 @@ struct TernaryExpr: public Express{
     Express* trueResult;
     /** 条件为假结果 */
     Express* falseResult;
+    /** 三元表达式初始化 */
+    TernaryExpr(
+        Express* condition, 
+        Express* trueResult, 
+        Express* falseResult
+    );
     /** 操作类型提供给访问器的玩意 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -81,6 +105,11 @@ struct FunctionCallExpr: public Express{
     token functionName;
     /** 函数参数列表 */
     std::vector<Express*> args;
+    /** 函数调用表达式初始化 */
+    FunctionCallExpr(
+        token functionName, 
+        std::vector<Express*> args
+    );
     /** 操作类型提供给访问器的玩意 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -90,6 +119,11 @@ struct MemberExpr: public Express{
     Express* object;
     /** 获得成员表达后面的点对应的函数标识符 */
     token member;
+    /** 成员访问表达式初始化 */
+    MemberExpr(
+        Express* object, 
+        token member
+    );
     /** 操作类型提供给访问器的玩意 */
     void Accept(ExpressVisitor& visiter) override;
 };
@@ -99,18 +133,26 @@ struct MemberExpr: public Express{
 struct ExpressStmt: public Statement{
     /** 表达式语句,比如赋值，调用等操作 */
     Express* express;
+    /** 表达式语句的初始化 */
+    ExpressStmt(Express* express);
     /** 声明语句提供给访问器用的方法 */
     void Accept(StmtVisitor& visiter) override;
 };
-/** 声明语句 */
+/** 声明语句(这里后续要改成符号表，这里先临时替代一下) */
 struct VarDeclaredStmt: public Statement{
     /** 声明语句需要声明类型 + 实际token类型 */
     /** 声明类型 */
-    TokenType declaredType;
+    token declaredType;
     /** 声明的类型的名字 */
     token name;
     /** 声明的初始值(可以是一个表达式) */
     Express* init;
+    /** 声明语句的初始化 */
+    VarDeclaredStmt(
+        token declaredType, 
+        token name, 
+        Express* init
+    );
     /** 声明语句提供给访问器用的方法 */
     void Accept(StmtVisitor& visiter) override;
 };
@@ -120,12 +162,20 @@ struct IfStmt: public Statement{
     Express* condition;
     /** 分支语句体 */
     Statement* body;
+    /** Else分支 */
+    Statement* elseBody;
+    /** 分支语句的初始化 */
+    IfStmt(
+        Express* condition, 
+        Statement* body, 
+        Statement* elseBody
+    );
     /** 分支表达式提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override;
 };
 /** for 循环语句 */
 struct ForStmt: public Statement{
-    /** 初始语句 */
+    /** 初始条件 */
     Statement* initStmt;
     /** 循环条件 */
     Express* loopCondition;
@@ -133,6 +183,13 @@ struct ForStmt: public Statement{
     Express* increment;
     /** 循环体 */
     Statement* loopBody;
+    /** for循环语句初始化 */
+    ForStmt(
+        Statement* initStmt, 
+        Express* loopCondition, 
+        Express* increment, 
+        Statement* loopBody
+    );
     /** 分支表达式提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override; 
 };
@@ -142,6 +199,11 @@ struct WhileStmt: public Statement{
     Express* loopCondition;
     /** 循环体 */
     Statement* loopBody;
+    /** while循环语句初始化 */
+    WhileStmt(
+        Express* loopCondition, 
+        Statement* loopBody
+    );
     /** 分支表达式提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override; 
 };
@@ -149,6 +211,8 @@ struct WhileStmt: public Statement{
 struct ReturnStmt: public Statement{
     /** 返回的表达式 */
     Express* returnExpress;
+    /** 函数调用返回语句初始化 */
+    ReturnStmt(Express* returnExpress);
     /** 分支表达式提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override; 
 };
@@ -156,6 +220,10 @@ struct ReturnStmt: public Statement{
 struct ProgramStmt: public Statement{
     /** 语句块数组 */
     std::vector<Statement*> blockStmts;
+    /** 默认初始化 */
+    ProgramStmt() = default;
+    /** 根节点语句初始化 */
+    ProgramStmt(std::vector<Statement*> blockStmts);
     /** 块语句提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override;
 };
@@ -163,6 +231,8 @@ struct ProgramStmt: public Statement{
 struct BlockStmt: public Statement{
     /** 语句块数组 */
     std::vector<Statement*> blockStmts;
+    /** 大括号语句初始化 */
+    BlockStmt(std::vector<Statement*> blockStmts);
     /** 块语句提供给访问器的方法 */
     void Accept(StmtVisitor& visiter) override;
 };

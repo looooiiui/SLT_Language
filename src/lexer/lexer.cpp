@@ -10,13 +10,13 @@
 
 
 /** lexer 用于获得当前位置的字符 */
-std::optional<unsigned char> SltLexer::Peek() const{
+std::optional<unsigned char> SltLexer::Peek(int offset = 0) const{
     /** 先导检查当前偏移是否合法 */
-    if (m_sSourcePos.m_sOffset >= m_sSinglefileText.size()){
+    if (m_sSourcePos.m_sOffset + offset >= m_sSinglefileText.size()){
         return std::nullopt;
     }
     /** 合法则获取当前的字符 */
-    return static_cast<unsigned char>(m_sSinglefileText[m_sSourcePos.m_sOffset]);
+    return static_cast<unsigned char>(m_sSinglefileText[m_sSourcePos.m_sOffset + offset]);
 }
 
 /** 消费当前的字符，处理换行等 */
@@ -156,6 +156,8 @@ void SltLexer::SetAnalysisText(const std::string& cinText){
 token SltLexer::ReadNumber(){
     /** "."号标记,"."号只能出现一次 */
     bool dotFlag = false;
+    /** "-"号标记,"-"号只能出现一次而且只能在开头 */
+    bool hyphonFlag = false;
     /** 偏移标记，.不能作为数字的开头 */
     size_t startOffset = m_sSourcePos.m_sOffset;
     /** 起始行列记住，要放到返回值里面的 */
@@ -184,6 +186,8 @@ token SltLexer::ReadNumber(){
         if (isdigit(currentNumChar)){
             buf.push_back(currentNumChar);
             Consume(false);
+            /** 不管如何符号不能再用了，只能在第一次 */
+            hyphonFlag = true;
             /** 下一次循环，不能去掉 */
             continue;
         }
@@ -195,25 +199,66 @@ token SltLexer::ReadNumber(){
             /** 不存在类型停止切词 */
             break;
         }
+        /** 退出标记 */
+        bool breakOutFlag = false;
         /** 存在则对类型就行判断
          * 这里双向表要存的是一样的东西,不然就报错
-         */
+        */
         switch (currentKind.value()){
             /** "." 号类型 */
             case NormalConstKind::Dot:
+                /** 检查小数点是否可以使用 */
+                if (dotFlag == true){
+                    /** 不可用退出token流读取 */
+                    breakOutFlag = true;
+                    break;
+                }
+                /** 可用则消费当前数字符号 */
                 buf.push_back(GetNormalConstTC().Find(currentKind.value()).value());
                 /** 也要消费掉当前的 '.' */
                 Consume(false);
+                /** 标记 */
+                dotFlag = true;
+                break;
+            /** "-" 号类型 */
+            case NormalConstKind::Hyphen:
+                /** 检查符号是否可以被使用 */
+                if (hyphonFlag == true){
+                    /** 不可用退出token流读取 */
+                    breakOutFlag = true;
+                    break;
+                }
+                buf.push_back(GetNormalConstTC().Find(currentKind.value()).value());
+                /** 消费当前负号 */
+                Consume(false);
+                /** 标记 */
+                hyphonFlag = true;
                 break;
             /** 其他没用的类型和这个无关的去除 */
             default:
                 break;
         }
+        /** 检查是否有不可重复符号，退出标记 */
+        if (breakOutFlag){
+            /** 重复则退出token流 */
+            /** 这里直接报错，我觉得正常没人会在中间加的，也没有这个语法 */
+            m_pDebugSystem->DebugSystemConsoleWrite(
+                "lexer/readNum",
+                SltStream::MakeFormatString(
+                    "数字内读取到重复不可重复字符, 位置: ",
+                    "(", startLine, ",", startRow, ")"
+                ),
+                DebugSystemKind::DEBUG_SYSTEM_ERROR,
+                false
+            );
+            break;
+        }
+        /** 不管如何符号不能再用了，只能在第一次 */
+        hyphonFlag = true;
     }
     /** 拿到当前的行列的开头 */
     return token(TokenType::Number, buf, startLine, startRow);
 }
-
 /** 切词器读取字符串 */
 token SltLexer::ReadString(){
     /** 吃掉当前的类型引号先 */
@@ -304,7 +349,7 @@ token SltLexer::ReadIdent(){
         /** 获取当前字符 */
         unsigned char currentChar = originalChar.value();
         /** 非法字符检测(先检查是不是字母) */
-        if (!isalpha(currentChar)){
+        if (!isalpha(currentChar) && !isdigit(currentChar)){
             /** 再检查是不是 '_' */
             bool isUnder = (GetNormalConstTC().Find(NormalConstKind::UnderScore).value() == currentChar);
             if (!isUnder){
@@ -446,9 +491,30 @@ token SltLexer::NextToken(){
     
     /** 
      * 类型判断检查下一个token类型并返回 
-     * 数字
+     * 数字(中划线开头算负数)
      * 字符串 */
-    if (isdigit(nextChar)){
+    if (
+        isdigit(nextChar) 
+        || 
+        (
+            /** 需要满足这不是单纯的一个 "-" */
+            GetNormalConstTC().Find(NormalConstKind::Hyphen).value() == nextChar
+            &&
+            /** 检查下一个字符 */
+            isdigit(Peek(1).value_or(false))
+            &&
+            /** 检查前一个token，不是赋值就不是数字 */
+            (
+                m_vTokenVector.size() != 0 
+                &&
+                /** 匹配前一个字符串是否是操作符，是的话就是减号(不是标识符就行) */ 
+                GetTokenTypeTC().Find(m_vTokenVector.back().m_ttype).has_value()
+                &&
+                /** 这个token类型不能是标识符 */
+                (m_vTokenVector.back().m_ttype != TokenType::Ident)
+            )
+        )
+    ){
         return ReadNumber();
     }
     /** 字符串 */

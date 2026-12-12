@@ -34,7 +34,7 @@ enum class WhiteSpaceKind {
 };
 /** 标记类Token,这里要吃掉的,比如引号 */
 enum class NormalConstKind {
-    StraightQuote, CurlyQuote, Dot, UnderScore
+    StraightQuote, CurlyQuote, Dot, UnderScore, Hyphen
 };
 
 /** 下面把映射表写成函数主要是因为SltMap存有调试系统，会在静态期间调用线程锁，这时候锁没加载好 */

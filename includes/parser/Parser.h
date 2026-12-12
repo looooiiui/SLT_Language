@@ -42,13 +42,34 @@ private:
     void Match(TokenType except);
     /** 欲检查匹配器 */
     bool Check(TokenType checkType);
-    /** 构造AST解析树
+    /** 返回Parser的表达式 */
+    Express* ParserExpr();
+    /** 返回当前Token对应的语句(递归下降) */
+    Statement* ParserStatement();  
+    /** 各种Parser构造语法 */
+    /** If语句构造语法 */
+    Statement* ParserIfStatement();
+    /** For循环语句构造语法 */
+    Statement* ParserForStatement();
+    /** While循环语句构造语法 */
+    Statement* ParserWhileStatement();
+    /** Return语句构造语法 */
+    Statement* ParserReturnStatement();
+    /** 局部语句构造语法 */
+    Statement* ParserBlockStatement();
+    /** 变量声明构造语法 */
+    Statement* ParserVarDeclaredStatement();
+    /** 表达式语句构造语法 */
+    Statement* ParserExprStatement();
+    /** 构造AST解析树的内存
+     * 执行完内存创建后请调用构建Ast语法树的功能
      * 需要parser已经带有tokens, 以及调试系统
      * 解析器会在构造AST树的过程中进行语法分析
-     */
+    */ 
     void ConstructAstMemory();
     /** 构建Ast树(注意这里不是Ast类，是根节点构架完后给Ast类赋值) */
     void ConstructAst();
+
 public:
     /** 默认构造和析构 */
     SltParser() = default;

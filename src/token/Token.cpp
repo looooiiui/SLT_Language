@@ -54,7 +54,8 @@ SltMap<unsigned char, NormalConstKind>& GetNormalConstCT(){
         {'\'',      NormalConstKind::StraightQuote},
         {'"',       NormalConstKind::CurlyQuote},
         {'.',       NormalConstKind::Dot},
-        {'_',       NormalConstKind::UnderScore}
+        {'_',       NormalConstKind::UnderScore},
+        {'-',       NormalConstKind::Hyphen},
     };
     return inst;
 }
@@ -64,7 +65,8 @@ SltMap<NormalConstKind, unsigned char>& GetNormalConstTC(){
         {NormalConstKind::StraightQuote,        '\''},
         {NormalConstKind::CurlyQuote,           '"'},
         {NormalConstKind::Dot,                  '.'},
-        {NormalConstKind::UnderScore,           '_'}
+        {NormalConstKind::UnderScore,           '_'},
+        {NormalConstKind::Hyphen,               '-'},
     };
     return inst;
 }
